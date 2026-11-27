@@ -1,8 +1,18 @@
-# My Collection
-
-**BEYOND THE MUSIC** 🎵
+# Beyond the Music 🎵
 
 _Three sisters. Three journeys. Their music and the stories behind it._
+
+## Current development status (November 2026)
+
+This GitHub repository mirrors the completed **MA2** stage of the university GitLab project (tag `ma2-final`, 22 November 2026).
+
+- **[Live static-site demo](https://annika-ostendorp.github.io/beyond-the-music/)**: published HTML, CSS and JavaScript version (`static-site/`).
+- **Next.js + TypeScript application** (`next-app/`): structured music collection, collection and single-record APIs, dynamic record cards and album pages, a validated message submission endpoint, and a message wall. These features require the Next.js server and are **not available in the static GitHub Pages demo**.
+- **Privacy limitation**: message submissions in the student prototype are held temporarily in server memory and are lost after restart. Only name, topic and message text are returned to the notes page; email addresses are excluded. This is not a production-ready public message storage system.
+
+For the original university version and commit history, see the GitLab repository linked below.
+
+
 
 ## Thema
 
@@ -97,6 +107,8 @@ Dort können Nutzer dann ihre Lieblingswerke _(sei es Song, Album oder Karriere-
 
 ## Seitenstruktur
 
+Die ursprüngliche statische Website liegt im Ordner `static-site/` und dokumentiert den abgeschlossenen Stand von Teil 1. Die aktuelle, um Backend-Funktionen erweiterte MA2-Anwendung befindet sich in `next-app/`. Ihre HTML-Seiten werden aus `next-app/public/` ausgeliefert.
+
 Die **Startseite (index.html)** stellt RAYE, Amma und Absolutely vor und enthält eine Übersicht ihrer ausgewählten Musikveröffentlichungen. Ein Kategoriefilter ermöglicht es außerdem, entweder alle Veröffentlichungen oder nur die Einträge einer bestimmten Künstlerin anzuzeigen.
 
 **Album-Detailseiten im Ordner items/:**
@@ -105,9 +117,12 @@ Die **Startseite (index.html)** stellt RAYE, Amma und Absolutely vor und enthäl
 
 - absolutely-album-paracosm.html - Detailseite zu Absolutelys Paracosm mit Fakten, Hintergrundgeschichte, Tracklist und weiterführenden Informationen (Bedeutung, Sound, Quellen etc.)
 
-**Kontaktformular-Seite:**
+**Kontakt und Nachrichten:**
 
-- contact.html - Kontaktseite mit Demo-Formular (da noch kein Backend für das tatsächliche Absenden/ Speichern von Nachrichten)
+- `contact.html` – Kontaktseite mit Formular für Name, E-Mail-Adresse, Thema und Nachricht. In der Next.js-Version übermittelt `contact.js` die Formulardaten mit `fetch()` als JSON an `POST /api/messages`. Die API validiert und speichert die Nachricht temporär im Arbeitsspeicher.
+- `messages.html` – Öffentliche Nachrichtenübersicht, die Nachrichten über `GET /api/messages` lädt. Die neuesten Nachrichten erscheinen zuerst; zunächst werden sechs Notizzettel dargestellt, weitere können über „Show more notes“ eingeblendet werden.
+
+Die ursprüngliche Version in `static-site/` besaß noch keine serverseitige Speicherung. Die Nachrichten-API wurde erst in der Next.js-Version ergänzt.
 
 **Weitere Seiten:**
 
@@ -119,7 +134,84 @@ Die **Startseite (index.html)** stellt RAYE, Amma und Absolutely vor und enthäl
 
 Die Seiten sind durch Links in der Header-Navigation, im Footer und innerhalb der Seiten miteinander verbunden (z.B. Explore the Record etc.).
 
+
+## next-app
+
+Die Next.js-Version von **Beyond the Music** erweitert die statische Website um eine serverseitige Datenquelle und eine API mit TypeScript. Die bestehenden HTML-, CSS- und JavaScript-Dateien werden dabei weiterhin aus `public/` ausgeliefert. Die Musikveröffentlichungen werden nun über API-Anfragen geladen und dynamisch dargestellt.
+
+### Anwendung lokal starten
+
+Voraussetzung ist eine installierte Node.js-Version, die mit Next.js 16 kompatibel ist.
+
+Im Repository-Hauptverzeichnis:
+
+```bash
+cd next-app
+npm ci
+npm run dev
+```
+
+Die Anwendung ist anschließend unter **http://localhost:3000** erreichbar.
+
+Für einen Produktions-Build:
+
+```bash
+npm run build
+npm run start
+```
+
+### Projektstruktur
+
+- `app/api/` – API-Route-Handler in TypeScript
+- `data/records.json` – acht Musikveröffentlichungen mit ihren Eigenschaften
+- `lib/records.ts` – typisierte Funktion `loadRecords()` zum Einlesen der JSON-Daten
+- `public/` – statische HTML-Seiten, CSS, JavaScript und Bilder
+- `next.config.ts` – Rewrite von `/` auf `/index.html`
+
+### API-Routen
+
+| Methode | Route | Funktion |
+| --- | --- | --- |
+| GET | `/api/records` | Gibt alle acht Musikveröffentlichungen als JSON zurück |
+| GET | `/api/records?category=raye` | Filtert die Veröffentlichungen nach einer Künstlerin |
+| GET | `/api/records/[id]` | Gibt einen einzelnen Record anhand seiner ID zurück |
+| GET | `/api/messages` | Gibt die gespeicherten Nachrichten ohne E-Mail-Adressen zurück |
+| POST | `/api/messages` | Validiert und speichert eine neue Nachricht |
+
+Eine unbekannte Record-ID führt zu einer JSON-Fehlermeldung mit HTTP-Status `404`. Ungültige Formulardaten werden mit Status `400` abgelehnt.
+
+### Datenbasierte Darstellung
+
+Die Record-Karten auf der Startseite werden über `fetch()` aus der API geladen. Der Kategorienfilter arbeitet mit den geladenen Datensätzen und stellt die passenden Karten neu dar.
+
+Auch die Detailseiten zu RAYEs *THIS MUSIC MAY CONTAIN HOPE.* und Absolutelys *Paracosm* beziehen ihre Record-Daten über die API. Beide verwenden dieselbe JavaScript-Datei `record-detail.js`, um redundanten Code zu vermeiden.
+
+### Kontaktformular und Nachrichtenübersicht
+
+Das Kontaktformular in `contact.html` sendet die eingegebenen Daten mit `fetch()` als JSON an `POST /api/messages`.
+
+Die Nachrichten werden ausschließlich temporär in einem serverseitigen Array im Arbeitsspeicher gespeichert. Beim Neustart des Servers gehen sie verloren; eine Datenbank wird nicht verwendet.
+
+Die Seite `messages.html` lädt die gespeicherten Nachrichten über `GET /api/messages`. Sie zeigt die neuesten Nachrichten zuerst und zunächst maximal sechs Einträge an. Mit „Show more notes“ können jeweils sechs weitere Nachrichten eingeblendet werden.
+
+Die E-Mail-Adresse wird für das Formular entgegengenommen, aber nicht über die öffentliche GET-API ausgegeben. Das Formular weist momentan darauf hin, ausschließlich fiktive Testdaten zu verwenden.
+
+### Technische Umsetzung
+
+Die Anwendung nutzt Next.js 16, TypeScript für Datenmodelle und API-Routen sowie HTML, CSS und Vanilla JavaScript für die derzeitige Benutzeroberfläche. Die vollständige Umstellung der Oberfläche auf React-Komponenten ist für Modularbeit 3 vorgesehen.
+
 ## Bildquellen
+
+### Homepage-Hero-Bilder
+
+- **RAYE (`hero-raye.jpg`):** Konzertfotografie von RAYEs Auftritt in der Radio City Music Hall. Bildquelle: Instagram, „Never ever getting over seeing @raye live at Radio City!!!“.
+  Quelle: https://www.instagram.com/p/DXWpvZhjkzJ/
+
+- **Amma (`hero-amma.jpg`):** Konzertfotografie von Ammas Live-Debüt beim All Points East Festival. Bildquelle: Instagram, „amma making her live debut at @allpointseastuk“.
+  Quelle: https://www.instagram.com/p/DNtEcMFUGkb/
+
+- **Absolutely (`hero-absolutely.webp`):** Konzertfotografie von Absolutelys Auftritt im Palladium in Köln am 15.03.2026. Foto: Laura Keimel, Frontstage Magazine, „Renee Rapp am 15. März im Palladium in Köln“ (16.03.2026).  
+  Quelle: https://frontstage-magazine.de/2026/03/16/renee-rapp-am-15-maerz-im-palladium-in-koeln/
 
 ### Künstlerinnenporträts
 
@@ -133,6 +225,15 @@ Die Seiten sind durch Links in der Header-Navigation, im Footer und innerhalb de
 - **Absolutely:** The Independent, „The next big star in UK pop? Absolutely“ (11.01.2026).
   Bildcredit: Press; Fotograf nicht angegeben.
   Quelle: https://www.independent.co.uk/arts-entertainment/music/features/absolutely-singer-raye-sister-tour-b2897570.html
+
+### KI-generierte Bilder
+
+- **Favicon für Website (`favicon_BTM.png`):**
+  Mit ChatGPT (OpenAI) generiertes Bild, abgestimmt auf meinen Websiteninhalt (Schallplatte).
+
+- **Coming-Soon-Hintergrundbilder (`coming-soon-turntable-desktop.png` und `coming-soon-turntable-mobile.png`):** Mit ChatGPT (OpenAI) generierte Bildmotive auf Grundlage meiner eigenen gestalterischen Idee. Dargestellt wird ein stillstehender Schallplattenspieler mit angehobenem Tonarm als visuelle Metapher für noch nicht verfügbare Seiten. Die beiden Varianten wurden für Desktop- und Mobile-Bildschirme unterschiedlich komponiert.
+
+  **Bildgenerierung:** ChatGPT (OpenAI), 2026.
 
 ### Record-Cover
 
@@ -161,363 +262,138 @@ Die Seiten sind durch Links in der Header-Navigation, im Footer und innerhalb de
 ## KI-Nutzung
 
 <details>
-<summary><strong>Modularbeit 1</strong></summary>
+<summary><strong>Modularbeit 1 – Konzeption und statische Grundlage</strong></summary>
 
-- **ChatGPT:** Brainstorming und Weiterentwicklung meiner ursprünglichen Projektidee zu einer Entdeckungsseite für RAYE, Amma und Absolutely mit deren Karrieren und Musik.
+- **ChatGPT – Projektidee und Struktur:** Brainstorming zu „Beyond the Music“, Feedback zu meinen eigenen Wireframes, zur HTML-Seitenstruktur und zur Entscheidung zwischen Flexbox und Grid. Unterstützung bei der README-Tabelle und bei der Formulierung ausgewählter Albumtexte.
+- **Claude und v0 – Inspiration:** Visuelle und interaktive Prototypen zur Erkundung einer späteren Projektvision; die statische Abgabe habe ich eigenständig in HTML, CSS und JavaScript weiterentwickelt.
+- **ChatGPT – HTML-Grundlagen:** Semantische Elemente (`<main>`, `<section>`, `<article>`, `<aside>`), Albumfakten mit `<dl>/<dt>/<dd>`, Zitate mit `<blockquote>/<cite>`, nummerierte Tracklists mit `<ol>`, Quellen mit `<details>/<summary>` und Formulare mit `<label>`, Eingabetypen und `method="post"` verstehen.
+- **ChatGPT – CSS-Grundlagen:** Selektoren und Kaskade, `:root` und `var()`, Box-Modell, Flexbox/Grid, `minmax()`, `clamp()`, `object-fit`, Hover-/Fokuszustände und Mobile-First-Media-Queries anhand der Homepage und Albumdetailseiten verstehen.
+- **ChatGPT – Bedienung und Navigation:** Unterstützung beim Lesezeichen-SVG, bei `aria-label`, `:focus-visible`, aufklappbarem Mobile-Menü sowie Ankerlinks und deren Gestaltung.
+- **ChatGPT – Kategoriefilter:** Erklärung von `data-filter`/`data-category`, `querySelectorAll()`, `addEventListener()`, `dataset`, Bedingungen, `hidden` und `aria-pressed`.
+- **ChatGPT – Inhalte und Nachweise:** Unterstützung beim Bildquellenverzeichnis und bei einem zum Musikthema passenden KI-generierten Schallplatten-Favicon. Die Bildnachweise stehen separat unter „Bildquellen“.
 
-- **ChatGPT:** Feedback zu meinen selbst skizzierten Wireframes, insbesondere zur semantischen HTML-Struktur und zu den Layoutentscheidungen (Flexbox vs. Grid).
-
-- **ChatGPT:** Unterstützung bei der Erstellung und Formatierung einer Markdown-Tabelle für das README.
-
-- **Claude und v0:** Erstellung visueller, interaktiver Prototypen als Designinspiration für die langfristige Projektvision.
-
-- **ChatGPT:** Erstellung eines abgestimmten Favicons für meine Website & Footer-Inhalt (Unterscheidung zwischen Header-/Footer-Navigation mit aria-label)
-
-- **ChatGPT:** Bildquellen richtig zitieren für README & HTML-Tags **dl**, **dt** und **dd** verstehen
-
-- **ChatGPT:** Verstehen, wie ich Lesezeichen-Icon einfügen kann für My-Collection Button im Header -> mit M6 4h12v17l-6-4-6 4z
-
-- **ChatGPT:** Hilfe bei der Erstellung der Infotexte auf den Album-Detailseiten.
-
-- **ChatGPT:** Verstehen, wie man ein Zitat in HTML programmiert (blockquote) & wie man Zusatzinfos festhält (aside); mit **cite** Titel korrekter kennzeichnen statt nur mit **i**.
-
-- **ChatGPT:** Verstehen, wie ich eine Tracklist passend in HTML programmieren kann (mit geordneter Liste, Feature richtig schreiben und span-Tag für richtige Ausrichtung der Songdauer später mit CSS)
-
-- **ChatGPT:** Verstehen, wie ich die Quellen für die bereitgestellten Infos einer Seite in HTML passend darstellen kann zum Aufklappen (details, summary,...)
-
-- **ChatGPT:** Verstehen, wie man ein Kontaktformular in HTML programmiert (mit label, POST, Email, Themenauswahl mit select etc.)
-
-- **ChatGPT:** Erklärung von verwendeten CSS-Elementen für Homepage
-
-  **Header:**
-  - margin: 0
-  - :root
-  - flex-wrap, flex-basis, :focus-visible,
-  - wie Lesezeichen-Symbol einfügen für My Collection Button im Header --> index.html class="header-action"
-  - width oder top: calc(100%-2rem)
-  - text-decoration & white-space: nowrap
-  - .mobile-menu summary::-webkit-details-marker
-  - z-index, .nav-list a:hover, .mobile-menu nav a:hover {color: var(--color-accent);}
-
-  **Hero-Section:**
-  - clamp(..rem, ..vw,..rem)
-
-  **Artists-Section:**
-  - aria-labelledby
-  - transition
-  - object-fit & object-position
-
-  **Explore the Records-Section:**
-  - Verstehen & Programmierung von Code für 4 Filterbuttons (mit data-filter, aria-pressed) --> noch ohne Veränderung der Ansicht nach Klicken
-  - .filter-chip[aria-pressed="true"]
-  - flex-direction: column
-  - .record-group + .record-group
-
-  **Footer-Section:**
-  - flex-direction: row
-  - flex: 1
-  - flex-shrink
-
-- **ChatGPT:** Erklärung von verwendeten CSS-Elementen für RAYE Album Detailseite
-
-  **Hero-Section:**
-  - grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr)
-  - class="text-link"
-  - display: inline-flex
-  - overflow-wrap: anywhere
-  - mehrere Fakten-Pills nebeneinander anordnen (Musical Style & Collaborators) --> flex-direction: row
-
-  **Story-Section:**
-  - .story-details > section
-
-  **Tracklist-Section:**
-  - grid-column: 1 / -1
-  - font-variant-numeric: tabular-nums für Track-Duration
-  - Tracklist-Nummerierung anpassen mit counter-reset: track, counter-increment: track, content: counter(track, decimal-leading-zero)
-
-  **Page Sources-Section:**
-  - Wie bei aufklappbarer Liste Symbol von + zu - ändern --> mit [open]
-
-  **Timeline-Section:**
-  - Wie Richtungspfeile je Timeline Event gestalten --> mit article:first-of-type p::before bzw. article:last-of-type p::after
-
-- **ChatGPT:** Erklärung von verwendeten CSS-Elementen für Coming-Soon-Seiten
-  - min-height: 65vh --> damit Inhalt großzügigen Bereich bekommt und nicht direkt unter oberem Seitenrand steht
-  - wie focus-visible zentral an einer Stelle gestalten für Tastaturbedienung? --> mit :where(a, button, input, select, textarea, summary):focus-visible
-
-- **ChatGPT:** Hilfe bei der Umsetzung des JavaScript-Kategoriefilters
-  - verstehen, wie ich nach Kategoriebegriffen aus index.html gezielt suchen kann für JavaScript -> diese Sektion soll ja gestaltet werden (mit document.querySelectorAll())
-
-  - Erklärung, wie JavaScript erkennt, welcher Button angeklickt wurde --> Filterlogik (mit addEventListener, button.dataset.filter, shouldShow, isActive etc.)
-  </details>
+</details>
 
 <details>
-<summary><strong>Modularbeit 2</strong></summary>
+<summary><strong>Modularbeit 2 – Teil 1: KI-Aufwertung der statischen Website</strong></summary>
 
-**Teil 1 – KI-gestützte Aufwertung der statischen Website**
+**Ausgangslage:** Aufbauend auf `collection-static` wurden vor allem die Homepage, beide Albumdetailseiten, Contact und Coming Soon gestalterisch überarbeitet. Für „Meet the Artists“ kam `artist-carousel.js` hinzu; der vorhandene Records-Filter blieb bestehen. Die späteren Refactoring- und Kommentierungsschritte dienten dagegen überwiegend der Wartbarkeit und meinem Codeverständnis.
 
-### Weiterentwicklung der Homepage
+### Homepage – Konzert-Hero und Navigation
 
-### Weiterentwicklung der Hero-Section
+- **ChatGPT:** Unterstützung bei einer immersiven Collage aus drei Konzertfotografien, abgestimmt auf Sichtbarkeit, Bildpositionen, Helligkeit, weiche Bildkanten und die responsive Textlesbarkeit.
+- **ChatGPT:** Ergänzung des dezenten, animierten „Scroll to discover“-Links zu `#artists` und Abstimmung der mobilen und breiten Desktop-Darstellung.
+- **Neu vertieft:** gestaffelte Bildebenen mit `position`, `z-index` und `isolation`; `mask-image`/`-webkit-mask-image`, Gradients und `pointer-events: none`; Fade-ins mit `@keyframes`, `opacity` und `animation-delay`; Rücksicht auf `prefers-reduced-motion`.
 
-- **ChatGPT:** Brainstorming zur gestalterischen Weiterentwicklung meiner bestehenden Homepage -> Ziel = hochwertigere, musikalischere und atmosphärischere Gestaltung, die die unterschiedlichen künstlerischen Welten von RAYE, Amma und Absolutely stärker widerspiegelt, ohne das ursprüngliche Designkonzept aus MA1 zu verändern.
+### Homepage – Cinematic Artist-Carousel
 
-- **ChatGPT:** Erstellung eines ersten HTML- und CSS-Vorschlags für eine langsam rotierende Vinyl-Schallplatte als dekoratives Element im Hero-Bereich. Diesen Entwurf habe ich nach der Umsetzung bewusst verworfen, da er mir zu generisch erschien und die persönliche Geschichte der drei Künstlerinnen nicht ausreichend visualisierte.
+- **ChatGPT:** Weiterentwicklung der drei Künstlerinnenkarten zu farblich getrennten, schwebenden Cinematic Stages mit Masken, weichgezeichneten Porträts und einem einheitlichen Lichteffekt.
+- **ChatGPT:** Unterstützung bei der Umsetzung eines Carousels mit Vanilla JavaScript: Pfeile, drei Positionspunkte, Zähler, Tastatursteuerung und horizontale Wischgesten. Ohne JavaScript bleiben die drei Karten als normale Inhalte sichtbar.
+- **Neu vertieft:** gemeinsame Grid-Position für wechselnde Karten; Aktivierung über `.artist-carousel--ready`, Zustandsklasse `is-active`, `inert`, `aria-hidden`, `aria-pressed` und `aria-live`; Navigation mit Modulo (`%`), Touch-Events sowie `:focus-within` und geräteabhängige Hover-Abfragen.
 
-- **ChatGPT:** Unterstützung bei der Entwicklung und Programmierung einer neuen, vollflächigen Hero-Collage aus drei von mir ausgewählten Bildern. Dabei sollte RAYE als zentraler visueller Fokus erscheinen, Absolutely links und Amma rechts. Die Bilder sollten ohne harte Übergänge ineinander übergehen und den Hero insgesamt lebendiger gestalten.
+### Homepage – How to Explore und Records
 
-  **Neue HTML- und CSS-Techniken:**
-  - `aria-hidden="true"` für die dekorative Bildcollage, damit diese nicht unnötig von Screenreadern vorgelesen wird.
-  - `position: relative` und `position: absolute` mit `inset: 0`, um die Fotografien über die gesamte Hero-Section zu positionieren.
-  - `isolation: isolate` und `z-index`, um Bild-, Overlay- und Textebenen kontrolliert übereinander anzuordnen.
-  - `pointer-events: none`, damit dekorativer Hintergrund keine Interaktionen blockiert.
-  - `background-image`, `background-size`, `background-position` und relative Bildpfade für die Einbindung und Positionierung der Bilder.
-  - `mask-image: radial-gradient(...)` und `-webkit-mask-image`, um die Bildränder auf allen Seiten weich auszublenden und eine harmonische Collage zu erzeugen.
-  - Mehrere `linear-gradient()`-Verläufe als dunkles Overlay, um die Lesbarkeit des Hero-Textes sicherzustellen.
-  - Individuelle CSS-Variablen wie `--photo-opacity`, um die Transparenz der einzelnen Fotografien gezielt innerhalb ihrer Animationen zu steuern.
+- **ChatGPT:** Editorial-Überarbeitung der vier „How to Explore“-Kapitel mit nummerierten Schritten und ruhigem Hintergrundlicht. Record-Cards wurden mit Cover-Overlays, sanften Hover-/Fokuszuständen und einer auf Mobilgeräten horizontal scrollbaren Galerie verfeinert.
+- **Neu vertieft:** `scroll-snap-type`/`scroll-snap-align` für Albumkarten und bedingte Overlay-Effekte bei `(hover: hover) and (pointer: fine)`. Der Kategorienfilter aus MA1 wird weiterhin in `app.js` gesteuert.
 
-- **ChatGPT:** Unterstützung bei der Programmierung langsamer Fade-in-Animationen für die Konzertbilder und den Hero-Text beim erstmaligen Laden der Homepage.
+### RAYE – Album-Hero, Story und Four Seasons
 
-  **Neue Animationstechniken:**
-  - `@keyframes` zur Definition von Animationen mit unterschiedlichen Anfangs- und Endzuständen.
-  - `opacity` für das schrittweise Einblenden von Bildern und Text ohne Zoom oder Positionsveränderung.
-  - `animation-duration`, `animation-delay`, `ease-out` und `animation-fill-mode: both` für langsamere und zeitlich abgestimmte Übergänge.
-  - Unterschiedliche Startverzögerungen für die drei Fotografien, um die Collage harmonisch erscheinen zu lassen.
+- **ChatGPT:** Gestaltung einer bordeauxfarbenen Wolkenatmosphäre aus dem weichgezeichneten Albumcover; neue Anordnung von Hero, Cover, Buttons und Faktenkarte mittels benannter Grid-Bereiche. Die Story erhielt eine offenere Lesetypografie, ein Pull Quote und ergänzende Editorial-Kapitel.
+- **ChatGPT:** Entwicklung vier individuell abgestimmter Jahreszeiten-Karten für die 17 Tracks; der bestehende Quellen- und Timeline-Bereich wurde visuell verfeinert.
+- **Neu vertieft:** `grid-template-areas`, `:is()` für später gemeinsame Album-Komponenten, CSS-Counter mit durchgehender zweistelliger Nummerierung sowie lokale `--season-*`-Variablen für Licht und Farben. Die Track-Sterne sind derzeit dekorativ, keine Songlinks.
 
-- **ChatGPT:** Mehrfache Überarbeitung der generierten HTML- und CSS-Vorschläge anhand meiner eigenen Desktop- und Mobile-Screenshots. Insbesondere wurden die Bildpositionen, die Bildgrößen, die Transparenz, die Maskierungen und die Overlay-Verläufe wiederholt angepasst. Frühere Ergebnisse wirkten teilweise zu dunkel, gequetscht oder zeigten harte Bildkanten. Außerdem waren einzelne Künstlerinnen zunächst kaum sichtbar. Die abschließende Bildkomposition wurde entsprechend meiner gestalterischen Vorstellungen überarbeitet.
+### Absolutely – Paracosm und gemeinsame Albumkomponenten
 
-- **ChatGPT:** Unterstützung bei der responsiven Anpassung des neuen Hero-Bereichs. Während die Konzertbilder auf Desktop rechts neben bzw. hinter der großen Überschrift standen, erscheinen sie auf Mobile oberhalb des Textes. Die unterschiedlichen Layouts wurden mit bestehenden Media Queries umgesetzt, ohne zusätzliche HTML-Strukturen für die Smartphone-Ansicht anzulegen.
+- **ChatGPT:** Ausarbeitung einer eigenständigen Farbwelt aus Rot, Kupferorange und Aubergine; cinematischer Hero und Story-Aufbau analog zu RAYE, jedoch mit eigenem Theme.
+- **ChatGPT:** Entwicklung einer zweigeteilten Paracosm-Tracklist (Einleitung links, 13 Songs rechts) sowie Abstimmung der Hover-Effekte beider Albumseiten. „Keep Going“ und die Timelines wurden hinsichtlich gemeinsam nutzbarer CSS-Grundlagen verglichen.
+- **Neu vertieft:** CSS-Variablen auf Seiten- und Komponentenebene, `counter-reset`/`counter-increment`, `minmax()` und bewusste seitenspezifische Überschreibungen. Die Songs sind aktuell nicht als Detailseiten verlinkt.
 
-- **ChatGPT:** Unterstützung bei der Überprüfung und Bereinigung meiner `style.css`.
-  - Verstehen und Beheben von Fehlern bei CSS-Bildpfaden, fehlenden `background-image`-Eigenschaften sowie nicht übereinstimmenden Namen von Animationen und `@keyframes`.
-  - Entfernen nicht mehr benötigter CSS-Regeln aus dem ursprünglichen Vinyl-Entwurf.
-  - Vermeidung doppelter Deklarationen und Vereinheitlichung der Einrückungen innerhalb von Media Queries.
+### Contact und Coming Soon
 
-- **ChatGPT:** Unterstützung bei der übersichtlicheren Strukturierung der KI-Nutzungsdokumentation im README mithilfe der HTML-Elemente `<details>` und `<summary>`.
+- **ChatGPT:** Contact wurde in ein zweispaltiges Editorial-Layout überführt. Das Formular war im abgeschlossenen statischen Teil-1-Stand zunächst nur HTML-seitig vorbereitet (`method="post"`, `type="submit"`), ohne serverseitige Speicherung. Die tatsächliche API-Anbindung erfolgte erst in der Next.js-Version in Teil 6. Der deaktivierte „Save this record“-Button gehört dagegen zur RAYE-Albumdetailseite.
+- **ChatGPT:** Gestaltung einer ruhigen Schallplattenspieler-Szene für die Coming-Soon-Seiten; zwei mit ChatGPT erstellte, unterschiedlich komponierte Desktop-/Mobile-Hintergründe werden rein über CSS eingebunden. Beide Dateien und ihre Urheberschaft stehen bereits unter „Bildquellen“.
+- **Neu vertieft:** responsive Formulargrids, `svh`, `background-size: cover`, `background-position` und ein bildabhängiger Hintergrundwechsel per Media Query.
 
-- **ChatGPT:** Unterstützung bei der Erweiterung der bereits neu gestalteten Hero-Section um einen dezenten, animierten „Scroll to discover“-Button. Ziel war es, den großzügigen Freiraum unterhalb des Hero-Textes sinnvoll zu nutzen und Besucher intuitiv darauf hinzuweisen, dass unterhalb der Konzertcollage weitere Inhalte entdeckt werden können.
+### Zweite Editorial-Layoutiteration – breite Desktop-Bühnen
 
-- **ChatGPT:** Erstellung eines HTML-Ankerlinks (`<a href="#artists">`), der direkt zur „Meet the Artists“-Section führt. Hierfür wurde die Ziel-Section um `id="artists"` ergänzt. Der Button besteht aus einem kurzen Beschreibungstext und einem dekorativen Pfeil, der mithilfe von `aria-hidden="true"` vor Screenreadern verborgen wird.
+- **ChatGPT:** Auf großen Bildschirmen wurden die Inhaltsbereiche verbreitert, ohne die mobile Grundanordnung zu verändern. `--layout-stage: 92rem` und `--layout-gutter` definieren die große Bühne mit responsiven Seitenabständen; später ergänzen `--layout-content: 70rem` und `--layout-facts: 48rem` die schmaleren Standard- und Faktenbreiten.
+- **ChatGPT:** `--album-stage-inset` sorgt ab `1280px` mit `max()`, `calc()` und `var()` für gemeinsame horizontale Inhaltsachsen von Album-Hero, Faktenkarte, Story und Tracklist. „Keep Going“, Quellen und Timeline wurden symmetrisch daran ausgerichtet; die Story-Spalten erhielten mehr Abstand.
+- **ChatGPT:** Die Carousel-Pfeile wurden für `1280px` bis `1599px` gesondert positioniert. RAYEs Jahreszeiten erhielten über `--season-title` und `--season-glow` zusätzliche individuelle Überschriftenfarben und Lichtreflexe.
 
-  **Neue CSS-Techniken:**
-  - `display: inline-flex` und `align-items: center`, um Beschriftung und Pfeil horizontal auszurichten.
-  - `clamp()` in Verbindung mit `vh`, um den Abstand unterhalb der Hero-Beschreibung an unterschiedliche Bildschirmhöhen anzupassen.
-  - Halbtransparente `rgb()`-Hintergrundfarben, abgerundete Rahmen und die bestehenden Cremeweiß- und Goldtöne für eine harmonische Einbindung in das Design.
-  - `@keyframes hero-scroll-arrow` und `transform: translateY(5px)`, um ausschließlich den Pfeil langsam nach unten und wieder zurückzubewegen.
-  - `animation-delay`, `ease-in-out` und `infinite`, um die Bewegung zeitlich auf die bereits vorhandenen Hero-Fade-ins abzustimmen und anschließend kontinuierlich zu wiederholen.
-  - `scroll-behavior: smooth`, um beim Anklicken des Ankerlinks sanft zur nächsten Section zu scrollen.
+### Abschließendes CSS-Refactoring – Design-Tokens und Redundanzen
 
-- **ChatGPT:** Berücksichtigung von Barrierefreiheit und Tastaturbedienung durch `:focus-visible` sowie `@media (prefers-reduced-motion: reduce)`. Bei reduzierter Bewegung wird die Pfeilanimation deaktiviert und das sanfte Scrollen durch das normale Sprungverhalten ersetzt.
+- **ChatGPT:** Zentralisierung der RAYE-/Amma-Bühnenverläufe als `--raye-stage` und `--amma-stage` neben der bereits vorhandenen Variable `--absolutely-stage`, sodass Homepage-Karten und Keep-Going-Vorschauen dieselbe Künstlerinnenfarbwelt verwenden. Wiederkehrende Breiten und Kartenradien wurden ebenfalls zentralisiert; individuelle Schatten, Grid-Verhältnisse und Themes blieben bewusst lokal.
+- **ChatGPT:** Prüfung und Zusammenfassung gemeinsamer Hero-, Story-, Fakten-, Zitat-, Keep-Going- und Timeline-Regeln von RAYE und Absolutely mit `:is(.page-raye, .page-absolutely)`. Nicht mehr passende Timeline-Selektoren und überprüfte CSS-Duplikate wurden entfernt; die Datei wurde nach funktionalen Bereichen sortiert.
 
-### Weiterentwicklung der „Meet the Artists“-Section
+### Kommentare vereinheitlichen und Code verstehen
 
-**Neue HTML- und CSS-Techniken:**
+- **ChatGPT:** Deutsche, fachlich überprüfte Kommentare für die gesamte CSS sowie neun HTML- und zwei JavaScript-Dateien; 24 benannte CSS-Regionen und zusätzliche HTML-/JS-Regionen verbessern die Navigation in VS Code.
+- **ChatGPT:** Lernkommentare beim ersten relevanten Auftreten von CSS Custom Properties, Layouttechniken, semantischen HTML-Elementen und JavaScript-Abläufen; spätere Anwendungen bewusst kürzer kommentiert. Irrtümliche Erklärungen (etwa zu `dataset.filter`, `cursor: pointer` oder nicht verlinkten Songs) wurden korrigiert.
+</details>
 
-- Zusätzlicher HTML-Container `.artist-card__image-frame` um die jeweiligen Künstlerinnenporträts, damit sich die Fotografien unabhängig vom Kartenlayout animieren lassen.
-- `overflow: hidden` und `border-radius`, damit der Bild-Zoom innerhalb des abgerundeten Bildrahmens bleibt.
-- `transform: scale(1.045)` für eine minimale Vergrößerung der Porträts beim Hover.
-- `filter: saturate()` und `contrast()` für eine dezente Verstärkung der Bildfarben und Kontraste.
-- `transition` mit unterschiedlichen Animationsdauern und `cubic-bezier()` für sanfte, individuell gesteuerte Bewegungen.
-- `transform: translateY(-5px)` für eine leichte Anhebung der Karten beim Hover, kombiniert mit einem weichen Schatten und einer dezenten Veränderung der Rahmenfarbe.
-- `@media (hover: hover) and (pointer: fine)`, um Hover-Animationen gezielt auf Geräte mit präziser Zeigersteuerung anzuwenden.
-- `:focus-within`, um die Hervorhebung der Karten auch bei der Tastaturnavigation sichtbar zu machen.
-- `::before` und `linear-gradient()` zur Gestaltung einer feinen Trennlinie zwischen der Hero-Section und „Meet the Artists“, ohne zusätzliches HTML zu benötigen.
+<details>
+<summary><strong>Modularbeit 2 – Teile 2–7: Daten, TypeScript und Webserver</strong></summary>
 
-- **ChatGPT:** Unterstützung bei der gestalterischen und technischen Neuentwicklung der Homepage-Section „Meet the Artists“. Die ursprünglichen drei nebeneinanderstehenden Künstlerinnenkarten wurden zunächst in großflächige Cinematic Artist Stages umgestaltet und anschließend zu einem interaktiven Carousel zusammengeführt.
+**Ausgangslage:** Nach der gestalterischen Weiterentwicklung der statischen Website in Teil 1 wurde *Beyond the Music* um eine Next.js-Anwendung, TypeScript-Datenmodelle, serverseitige API-Routen und datenbasierte Benutzeroberflächen erweitert. ChatGPT unterstützte mich hier vor allem als Lern- und Erklärhilfe.
 
-- **ChatGPT:** Umsetzung weicher Fotoübergänge durch CSS-Gradients, Pseudoelemente, Unschärfefilter und Maskierungen. Die Porträts werden in ihre jeweiligen Hintergrundfarben eingebettet, statt als rechteckige Einzelbilder dargestellt zu werden.
+### Next.js-Einrichtung und Projektarchitektur
 
-- **ChatGPT:** Entwicklung eines einheitlichen schwebenden 3D-Effekts durch einen dezenten cremeweißen Kartenrahmen, mehrschichtige `box-shadow`-Effekte und eine leichte Anhebung bei Hover beziehungsweise Tastaturfokus. Die Effekte wurden unter Berücksichtigung von `prefers-reduced-motion` gestaltet.
+- **ChatGPT – Projektstruktur:** Unterstützung beim Verständnis der Trennung zwischen dem eingefrorenen `static-site/`-Stand und der neuen `next-app/`. Besprochen wurden die Aufgaben von `app/`, `app/api/`, `public/`, `data/` und `lib/` sowie die Bedeutung von `package.json`, `npm ci`, Entwicklungsserver und Produktions-Build.
+- **ChatGPT – App Router:** Erklärung der Unterschiede zwischen einer statischen HTML-Seite, einer React-Seite (`page.tsx`) und einem serverseitigen Route-Handler (`route.ts`). Dabei wurde auch geklärt, weshalb `layout.tsx` bereits im Projekt vorhanden ist, die gemeinsame React-Komponentenstruktur aber erst in MA3 umgesetzt wird.
+- **Neu bzw. zusätzlich vertieft:** Next.js-Rewrites in `next.config.ts`, insbesondere der Unterschied zwischen einem internen Rewrite von `/` auf `/index.html` und einer sichtbaren Weiterleitung im Browser.
 
-- **ChatGPT:** Umsetzung des interaktiven Carousels mit HTML, CSS und Vanilla JavaScript ohne externe Frameworks. Die drei bestehenden Bühnen werden mittels CSS Grid übereinander positioniert. JavaScript steuert die aktive Künstlerin über `is-active`, navigiert zwischen den drei Karten und aktualisiert die Positionsanzeige.
+### JSON-Daten und TypeScript-Typisierung
 
-- **ChatGPT:** Gestaltung der Carousel-Navigation mit Vorwärts- und Rückwärtspfeilen, drei Positionsindikatoren und einem Zähler. Auf Desktop befinden sich die Pfeile seitlich außerhalb der Bühne; auf Mobile stehen sie auf Höhe der vertikalen Kartenmitte. Das Carousel unterstützt außerdem horizontale Wischgesten auf Touchgeräten und die Navigation über die Tastatur.
+- **ChatGPT – Datenmodell:** Unterstützung beim Übertragen der bisherigen Musikveröffentlichungen in `records.json` und beim Verständnis der gemeinsam benötigten Datenfelder. Dabei wurden die Unterschiede zwischen verpflichtenden und optionalen Eigenschaften sowie der Aufbau des Typs `MusicRecord` besprochen.
+- **ChatGPT – TypeScript:** Erklärung der Typisierung von Arrays (`MusicRecord[]`), optionalen Eigenschaften mit `?`, eingeschränkten Kategorien durch Union Types und Funktionsrückgaben wie `Promise<MusicRecord[]>`. Zur Einordnung habe ich mehrfach Vergleiche mit meinen bisherigen Python-Kenntnissen genutzt.
+- **ChatGPT – Dateizugriff:** Unterstützung beim Verständnis von `readFile()` aus `node:fs/promises`, `await` beim serverseitigen Dateilesen und `JSON.parse()` zum Umwandeln von JSON-Text in JavaScript-Daten.
+- **Neu bzw. zusätzlich vertieft:** Die Verbindung zwischen serverseitigem Dateizugriff, TypeScript-Typisierung und einem wiederverwendbaren Datenmodell. Dabei wurde auch der Unterschied zwischen einer TypeScript-Typangabe und einer tatsächlichen Laufzeitvalidierung erklärt.
 
-- **ChatGPT:** Entwicklung sanfter Übergangsanimationen beim Wechsel der Künstlerinnen. Dabei werden Porträt, Hintergrundwelt und Informationen ineinander überblendet beziehungsweise gestaffelt eingeblendet. Die Animationen werden beim Künstlerinnenwechsel ausgelöst, nicht beim Scrollen.
+### API-Routen für Musikveröffentlichungen
 
-- **ChatGPT:** Berücksichtigung von Accessibility durch beschriftete Navigationsbuttons, `aria-pressed` für die Positionsindikatoren, eine `aria-live`-Statusmeldung und `inert` für nicht aktive Künstlerinnenkarten. Bei deaktiviertem JavaScript bleiben alle drei Bühnen als reguläre Inhalte sichtbar.
+- **ChatGPT – HTTP und API-Aufbau:** Unterstützung beim Verständnis von GET-Anfragen, JSON-Antworten, HTTP-Statuscodes und der Schreibweise `GET(request: Request): Promise<Response>` in einem Next.js-Route-Handler.
+- **ChatGPT – Filtern und Suchen:** Besprechung der Kategorienfilterung mithilfe von `URL`, `searchParams.get()` und `filter()` sowie der Einzelabfrage eines Records über `find()` und die dynamische Route `app/api/records/[id]/route.ts`.
+- **ChatGPT – Fehlerbehandlung:** Erklärung, weshalb eine unbekannte ID eine JSON-Antwort mit Status `404` erhalten sollte und warum ein korrektes Fehlerformat für den aufrufenden Client wichtig ist.
+- **Neu bzw. zusätzlich vertieft:** Dynamische URL-Segmente mit `[id]`, asynchrone Route-Parameter sowie die Aufteilung von Datenzugriff in `lib/records.ts` und HTTP-Antworten in `app/api/`.
 
-### Weiterentwicklung der „How to Explore“-Section
+### Dynamische Homepage und Kategorienfilter
 
-- **ChatGPT:** Unterstützung bei der Erweiterung der HTML-Struktur um `.explore-section__inner` und `.explore-section__heading`. Der innere Container begrenzt die Inhalte auf die bestehende maximale Breite von `70rem`, während sich der Hintergrund über die gesamte Bildschirmbreite erstreckt. Die Section wurde außerdem über `aria-labelledby` mit ihrer Überschrift verknüpft.
+- **ChatGPT – Daten aus der API verwenden:** Unterstützung beim Umbau der bisher direkt im HTML enthaltenen Record-Daten auf eine dynamische Darstellung. Die Record-Karten werden nun aus den geladenen JSON-Daten erzeugt.
+- **ChatGPT – DOM-Manipulation:** Vertiefung von `document.createElement()`, `classList`, `dataset`, `append()`, `replaceChildren()` und `textContent`. Besprochen wurde insbesondere, wie eine Funktion für jeden Datensatz eine vollständige Karte erstellt und diese in den passenden Künstlerinnencontainer einfügt.
+- **ChatGPT – Filterzustände:** Erklärung, wie die vorhandenen Filterbuttons nach dem Laden der Daten mit den dynamisch erzeugten Karten und Künstlerinnengruppen zusammenarbeiten. Dabei wurden auch `hidden` und `aria-pressed` sowie das Verhalten bei leeren Datenarrays besprochen.
+- **ChatGPT – Asynchrone Fehlerfälle:** Unterstützung beim Verständnis der Reihenfolge von `fetch()`, `response.ok`, `response.json()` und `try/catch/finally`, damit Ladehinweise nach erfolgreichen oder fehlgeschlagenen API-Anfragen korrekt verschwinden.
+- **Vertieft:** Die bereits aus der Vorlesung bekannten Array-Methoden `map()` und `filter()` wurden mit tatsächlicher DOM-Erzeugung und asynchron geladenen Daten kombiniert.
 
-- **ChatGPT:** Erstellung eines atmosphärischen Hintergrunds aus mehreren übereinanderliegenden `radial-gradient()`- und `linear-gradient()`-Verläufen.
+### Gemeinsame datenbasierte Albumdetailseiten
 
-- **ChatGPT:** Implementierung eines dezenten, langsam wechselnden Hintergrundlichts mit dem Pseudoelement `::before` und einer eigenen `@keyframes`-Animation. Durch `animation: ... infinite alternate` entsteht eine ruhige, wiederkehrende Lichtveränderung, ohne dass sich die Inhalte bewegen. Mit `prefers-reduced-motion` wird die Animation bei entsprechender Systemeinstellung deaktiviert.
+- **ChatGPT – Wiederverwendbare JavaScript-Logik:** Unterstützung beim Konzept, für die Detailseiten von RAYE und Absolutely dieselbe `record-detail.js` zu verwenden und die passende Record-ID über `data-record-id` im HTML zu hinterlegen.
+- **ChatGPT – Unterschiedliche Datenstrukturen:** Erklärung, wie Genres und beteiligte Künstler dynamisch als `<dd>`-Elemente erzeugt werden und wie optionale Elemente je nach Album überprüft werden können.
+- **ChatGPT – Datumsformatierung:** Vertiefung der Umwandlung eines Datumsstrings in ein `Date`-Objekt und der Darstellung über `toLocaleDateString("en-GB")`.
+- **ChatGPT – Fehlerfälle:** Bei der abschließenden Prüfung wurde besprochen, warum „Record not found“ nur für eine unbekannte Record-ID passt, während Netzwerk- und Serverprobleme eine andere Fehlermeldung benötigen.
+- **Neu bzw. zusätzlich vertieft:** Die Wiederverwendung derselben Darstellungsfunktion auf unterschiedlichen HTML-Seiten durch datenabhängige Selektoren und Prüfungen optionaler Elemente.
 
-- **ChatGPT:** Stylen von dezenten vertikalen Kapitelmarkierungen mit `border-left`. Die Schriftgrößen wurden angepasst und die Überschrift mit `clamp()` an die bestehende „Meet the Artists“-Section angeglichen. Die nicht mehr benötigten HTML-Elemente und CSS-Regeln wurden entfernt.
+### Kontaktformular und serverseitige Nachrichtenverarbeitung
 
-- **ChatGPT:** Erklärung und Überprüfung der verwendeten HTML- und CSS-Techniken, insbesondere `radial-gradient()`, `linear-gradient()`, `::before`, `@keyframes`, `infinite alternate`, `opacity`, responsive CSS-Grids, `clamp()`, `border-left` und `prefers-reduced-motion`.
-
-### Weiterentwicklung der „Explore the Records“-Section
-
-- **ChatGPT:** Erstellung und Anpassung neuer HTML- und CSS-Codeabschnitte für die beiden Alben mit bereits vorhandenen Detailseiten: RAYEs „THIS MUSIC MAY CONTAIN HOPE.“ und Absolutelys „Paracosm“. Mithilfe der zusätzlichen Klasse `.record-card--featured` wurden diese Karten von den übrigen Albumkarten unterschieden. Ein neuer Bildcontainer `.record-card__media` und ein Overlay `.record-card__overlay` ermöglichen eine gezielte Darstellung zusätzlicher Informationen.
-
-- **ChatGPT:** Implementierung eines cineastischen Hover-Reveals für die beiden Featured-Cards. Bei der Interaktion wird das Albumcover durch `transform: scale(1.045)` minimal vergrößert und durch `filter: brightness()` und `saturate()` dezent verändert. Gleichzeitig erscheint mit `opacity`, `transform` und `transition` eine dunkle Informationsebene mit der Beschriftung „Inside the Record“ und dem Link „Explore the Record“. Die Übergänge werden mit `cubic-bezier()` zeitlich abgestimmt.
-
-- **ChatGPT:** Unterstützung bei der responsiven Umsetzung der neuen Albuminteraktionen. Auf Desktop wird der vorhandene Detailseiten-Link mithilfe von CSS Grid (`grid-column`, `grid-row`) und `z-index` über dem Albumcover positioniert. Auf Mobile bleibt derselbe Link dauerhaft unter dem Albumtitel und den Metadaten sichtbar. Für die Desktop-Interaktion werden Media Queries mit `hover: hover` und `pointer: fine` verwendet. Durch `:focus-within` ist das Reveal außerdem über die Tastaturnavigation erreichbar.
-
-- **ChatGPT:** Überarbeitung der visuellen Gestaltung der Record Cards. Die Albencover erhielten ein einheitliches quadratisches Seitenverhältnis mit `aspect-ratio: 1 / 1`, `object-fit: cover`, dezente Schatten und abgerundete Bildrahmen. Die Karten wurden durch angepasste Hintergründe, Rahmen, Typografie und Abstände stärker an das Editorial-Design der Homepage angeglichen. Mithilfe von `align-items: stretch` im CSS-Grid wurden unterschiedliche Kartenhöhen auf Desktop ausgeglichen.
-
-- **ChatGPT:** Gestalterische Aufwertung der Kategorie-Filter. Die vorhandenen Buttons wurden in einer gemeinsamen, dezent abgesetzten Filterleiste zusammengefasst. Für aktive und inaktive Filter wurden unterschiedliche Hintergrund-, Rahmen- und Schattenwerte definiert. Die bereits vorhandenen `aria-pressed`-Attribute werden weiterhin zur Darstellung des ausgewählten Filters verwendet; die JavaScript-Filterlogik wurde nicht verändert.
-
-- **ChatGPT:** Entwicklung eines einheitlichen warmweißen Hover-Glows für alle Albumkarten mit Detailseiten. Hierfür wurden die CSS-Variablen `--album-light` und `--album-light-soft` eingeführt. Die Lichtwirkung basiert auf der bereits vorhandenen cremeweißen Homepage-Farbe `#F3E8DA` und wird durch mehrere unterschiedlich große `box-shadow`-Effekte erzeugt.
-
-- **ChatGPT:** Überarbeitung der Albumkarten mit einheitlichem quadratischem Bildformat (`aspect-ratio: 1 / 1`), angepassten Abständen, abgerundeten Bildrahmen, subtilen cremeweißen Konturen und mehrschichtigen `box-shadow`-Effekten. Die Originalcover bleiben der visuelle Mittelpunkt.
-
-- **ChatGPT:** Entwicklung sanfter Hover- und Fokus-Effekte mit `transform`, `transition` und Schattenveränderungen. Normale Albumcover werden leicht vergrößert; bei Alben mit Detailseiten wird stattdessen der vollständige Bildrahmen skaliert, damit der Vergrößerungseffekt einheitlich wirkt.
-
-- **ChatGPT:** Weiterentwicklung der interaktiven Detailseiten-Karten für „THIS MUSIC MAY CONTAIN HOPE.“ und „Paracosm“. Auf geeigneten Desktopgeräten erscheinen beim Hover ein abgedunkeltes Bild-Overlay, die Beschriftung „Inside the Record“ und ein Link zur jeweiligen Albumdetailseite. Auf Mobile bleibt der Detailseiten-Link unterhalb des Covers zugänglich.
-
-- **ChatGPT:** Umsetzung einer horizontal durchstöberbaren Albumgalerie auf Mobile mit CSS Grid, `grid-auto-flow: column`, `overflow-x: auto`, `scroll-snap-type` und `scroll-snap-align`. Das nächste Album bleibt teilweise sichtbar, um die horizontale Navigation anzudeuten. Auf Desktop werden die Veröffentlichungen weiterhin in einem zweispaltigen beziehungsweise dreispaltigen Grid dargestellt.
-
-- **ChatGPT:** Berücksichtigung von Tastaturbedienung, ausreichenden Button-Klickflächen und `prefers-reduced-motion`, damit die wesentlichen Inhalte und Links auch ohne Animationen zugänglich bleiben.
-
-### Weiterentwicklung der RAYE-Albumdetailseite
-
-### Weiterentwicklung der Hero-Section
-
-- **ChatGPT:** Entwicklung einer atmosphärischen Wolkenkulisse auf Basis des bereits vorhandenen Albumcovers. Das Cover wird zusätzlich als weichgezeichnetes Hintergrundbild eingebunden und mit mehreren Farb- und Lichtverläufen kombiniert. Das eigentliche Albumcover bleibt im Vordergrund scharf sichtbar und erhält durch dezente Rahmen und mehrschichtige Schatten einen schwebenden Effekt.
-
-- **ChatGPT:** Unterstützung bei der Überarbeitung der HTML-Struktur. Die umfangreiche Faktenliste wurde aus dem ursprünglichen Hero in eine eigene Section „The record at a glance“ unterhalb des Albumcovers verschoben. Die Fakten und der bereits vorhandene deaktivierte Speicherbutton blieben dabei erhalten. Ergänzend wurden ein kurzer Einführungstext sowie zwei Links zu Spotify und zur bestehenden Tracklist eingefügt.
-
-- **ChatGPT:** Umsetzung eines responsiven Hero-Layouts mithilfe von CSS Grid. Auf Desktop stehen der großformatige Albumtitel und die Aktionsbuttons links neben dem Albumcover. Auf Mobile werden die Inhalte in der Reihenfolge Text, Albumcover und darunter zentrierte Buttons angeordnet. 
-
-- **ChatGPT:** Unterstützung bei der Entwicklung eines durchgehenden Hintergrundbereichs mit `.raye-atmosphere`, der den Header, den Hero und die Albumfakten umfasst. Die Hintergrundfotografie wurde durch Transparenzmasken und Verläufe so angepasst, dass sie ohne harte Bildkanten nach unten in die bestehende Bordeaux-Farbwelt übergeht. Dabei wurden unterschiedliche Positionierungen, Unschärfegrade und Fade-out-Verläufe ausprobiert.
-
-  **Neue HTML- und CSS-Techniken:**
-  - `grid-template-areas` und `grid-area`, um die Positionen von Text, Cover und Buttons für Mobile und Desktop gezielt festzulegen.
-  - `::before` und `::after`, um dekorative Bild- und Lichtebenen ohne zusätzliche HTML-Bildelemente zu erzeugen.
-  - `filter: blur()`, `brightness()` und `saturate()`, um das Albumcover als atmosphärischen Wolkenhintergrund darzustellen.
-  - `mask-image: linear-gradient()` und `-webkit-mask-image`, um die Hintergrundfotografie weich auszublenden und sichtbare Bildkanten zu vermeiden.
-  - `radial-gradient()` und `linear-gradient()` zur Kombination mehrerer Licht-, Farb- und Dunkelverläufe.
-  - `position: relative`, `position: absolute`, `isolation: isolate` und `z-index`, um die Hintergrundebenen hinter den eigentlichen Seiteninhalten anzuordnen.
-  - `box-shadow` mit mehreren Schattenebenen für eine räumliche Wirkung des Albumcovers.
-  - `max-width`, `min()`, `clamp()` und Media Queries für die responsive Anpassung der Bildgrößen, Abstände und Faktenkarte.
-  - HTML-Ankerlink mit `href="#seasons"` und `id="seasons"`, um ohne zusätzliches JavaScript direkt zur Tracklist zu navigieren.
-
-### Weiterentwicklung der Story-Section
-
-- **ChatGPT:** Unterstützung bei der Verbesserung der Lesetypografie. Die maximale Zeilenlänge wurde mit `max-width` und der CSS-Einheit `ch` begrenzt, die Zeilenhöhe angepasst und der Abstand zwischen den Absätzen vergrößert. Der erste Absatz erhielt eine etwas größere Schrift, um als redaktionelle Einführung hervorzustechen. Die Hauptgeschichte wurde von ihrem bisherigen Kartenhintergrund befreit, damit die Texte offener und weniger eingeengt wirken.
-
-- **ChatGPT:** Gestalterische Hervorhebung eines bestehenden RAYE-Zitats als großes Editorial Pull Quote. Hierfür wurden die Serifenschrift, kursive Darstellung, die goldene Akzentfarbe und eine feine obere Trennlinie verwendet. Bereits vorhandene Album- und Songtitel wurden mit dem semantischen HTML-Element `<cite>` weiterhin kursiv und in der Akzentfarbe hervorgehoben.
-
-- **ChatGPT:** Ergänzung kleiner Kapitelmarkierungen über den drei Überschriften und Anpassung der HTML-Struktur mit `aria-labelledby` und einer beschrifteten `<aside>`-Section. Die vorhandenen Story-Texte wurden dabei beibehalten. Die neuen CSS-Regeln wurden mit `.page-raye` auf RAYEs Detailseite begrenzt, damit andere Albumdetailseiten nicht unbeabsichtigt verändert werden.
-
-  **Neue HTML- und CSS-Techniken:**
-  - `grid-template-columns` mit `minmax()` und `fr` für eine asymmetrische, responsive Zweispaltenaufteilung.
-  - `max-width` mit der Einheit `ch` zur Begrenzung der Zeilenlänge.
-  - `clamp()` zur flexiblen Anpassung der Überschriften und Abstände.
-  - `:first-of-type` und benachbarte Geschwisterselektoren wie `p + p` für die unterschiedliche Gestaltung von Einleitungs- und Folgeabsätzen.
-  - `<blockquote>` für die semantische Auszeichnung eines Zitats und `<cite>` für Album- und Songtitel.
-  - `aria-labelledby` und `<aside>` zur semantischen Strukturierung ergänzender Inhalte.
-  - Kombinierte `linear-gradient()`-Hintergründe, dezente `box-shadow`-Effekte und transparente Rahmen für zurückhaltende Editorial-Panels.
-
-
-### Weiterentwicklung der Tracklist-Section
-
-- **ChatGPT:** Entwicklung eines gemeinsamen Designs für vier cineastische Jahreszeiten-Kapitel. Jede Jahreszeit erhielt eine eigene Farb- und Lichtstimmung: warme Bronze- und Terrakottatöne für Autumn, dunkle Blautöne für Winter, Rosé- und Bordeauxfarben für Spring sowie goldene und bernsteinfarbene Töne für Summer. Die individuellen Farben wurden über CSS Custom Properties definiert und innerhalb einer gemeinsamen `.season`-Regel verwendet.
-
-  **Neue HTML- und CSS-Techniken:**
-  - CSS Custom Properties wie `--season-light`, `--season-start` und `--season-end` zur Wiederverwendung eines gemeinsamen Layouts mit individuellen Farbwelten.
-  - `radial-gradient()` und `linear-gradient()` zur Erzeugung unterschiedlicher Lichtstimmungen ohne zusätzliche Bilddateien.
-  - `::before` für dekorative Lichtebenen innerhalb der Jahreszeiten-Karten.
-  - CSS Grid zur Anordnung von Kapitelbeschreibung, Tracknummer, Songtitel, Gastmusikern und Laufzeiten.
-  - `counter-reset`, `counter-increment` und `counter(..., decimal-leading-zero)` für die automatische, durchgehende Nummerierung der 17 Songs.
-  - `font-variant-numeric: tabular-nums` für optisch gleich breite Ziffern bei den Laufzeiten.
-  - `::after`, `:hover`, `:focus-within`, `opacity`, `transform` und `transition` für die Vorbereitung visueller Songinteraktionen.
-  - `prefers-reduced-motion` zur Reduzierung der Animationen bei entsprechender Systemeinstellung.
-  - `aria-labelledby` zur Verbindung der Jahreszeiten-Abschnitte mit ihren Überschriften.
-
-### Weiterentwicklung der "Keep Going"-Section
-
-- **ChatGPT:** Unterstützung bei der Übertragung der bereits entwickelten Farbwelten aus der „Meet the Artists“-Section der Homepage. Für Amma wurden warme Coffee- und Terrakottatöne verwendet, während Absolutely ihre charakteristische Farbwelt aus dunklem Kirschrot, Bordeaux und Schwarz erhielt. Die Creme- und Goldtöne der RAYE-Detailseite blieben für die Texte und Navigationselemente erhalten, um ein einheitliches Erscheinungsbild zu gewährleisten.
-
-- **ChatGPT:** Umsetzung eines weichen Bildübergangs auf größeren Bildschirmen. Die Porträtbilder wurden rechts innerhalb der Karten positioniert und mithilfe von CSS-Maskierungen mit dem jeweiligen Hintergrundverlauf verbunden. Zusätzlich wurde über ein `::before`-Pseudoelement eine weichgezeichnete Version des Porträts als atmosphärische Hintergrundebene eingebunden. Auf kleineren Bildschirmen bleiben die Karten kompakt mit quadratischem Porträt, Text und Navigationspfeil.
-
-- **ChatGPT:** Ergänzung dezenter Hover- und Fokuszustände für die vollständig verlinkten Karten. Durch kleine Verschiebungen mit `transform`, veränderte Rahmenfarben und mehrschichtige `box-shadow`-Effekte entsteht eine leicht schwebende Wirkung. Mithilfe von `prefers-reduced-motion` werden die Bewegungsanimationen für Nutzer*innen mit entsprechender Systemeinstellung deaktiviert.
-
-  **Neue HTML- und CSS-Techniken:**
-  - CSS Grid mit `minmax()` und Media Queries zur responsiven Anordnung der Künstlerkarten.
-  - CSS Custom Properties zur Definition unterschiedlicher Hintergrundverläufe innerhalb einer gemeinsamen Kartenstruktur.
-  - Kombination von `radial-gradient()` und `linear-gradient()` zur Gestaltung mehrschichtiger Farbatmosphären.
-  - `::before`-Pseudoelemente und `filter: blur()` zur Erzeugung weichgezeichneter Bildhintergründe.
-  - `mask-image` und `-webkit-mask-image` zum weichen Überblenden der Porträtbilder in den Hintergrund.
-  - `isolation: isolate` und `z-index` zur gezielten Anordnung der verschiedenen Bildebenen.
-  - Mehrschichtige `box-shadow`-Effekte für eine dezente räumliche Wirkung der Karten.
-  - `:hover`, `:focus-visible`, `transform` und `transition` für Maus- und Tastaturinteraktionen.
-  - `prefers-reduced-motion` zur Berücksichtigung reduzierter Bewegung.
-
-### Weiterentwicklung der Timeline-Section
-
-- **ChatGPT:** Entwicklung einer visuellen Verbindung zwischen den beiden bereits vorhandenen Ereignissen „The long wait“ (2025) und „Her second Royal Albert Hall performance“ (2026). Die Ereignisse wurden um große Jahreszahlen, kleine Kapitelmarkierungen und eine goldene Verbindungslinie ergänzt. Die goldenen Punkte stehen als Markierungen für einzelne Momente in RAYEs musikalischer Laufbahn.
-
-- **ChatGPT:** Umsetzung eines responsiven Timeline-Layouts mit CSS Grid. Auf Desktop werden die beiden Ereignisse nebeneinander unter einer horizontalen Linie dargestellt. Auf Mobile verläuft die Zeitachse vertikal, sodass die Ereignisse untereinander gelesen werden können. Die bestehende Farbwelt aus Bordeaux, Cremeweiß und Gold wurde beibehalten.
-
-- **ChatGPT:** Unterstützung bei der semantischen Überarbeitung der HTML-Struktur. Die einzelnen Ereignisse werden weiterhin mit `<article>` ausgezeichnet. Die Jahreszahlen erhielten das HTML-Element `<time>` mit dem Attribut `datetime`. Zusätzlich wurde die Section mithilfe von `aria-labelledby` mit ihrer Überschrift verbunden.
-
-  **Neue HTML- und CSS-Techniken:**
-  - `<time>` mit `datetime` für die semantische Auszeichnung von Jahreszahlen.
-  - CSS Grid mit `repeat()` und `minmax()` zur responsiven Anordnung der Timeline-Ereignisse.
-  - `::before`-Pseudoelemente zur Darstellung der Verbindungslinie und der goldenen Ereignispunkte.
-  - `position: relative` und `position: absolute` zur genauen Positionierung der Timeline-Elemente.
-  - `linear-gradient()` zur Gestaltung einer weich auslaufenden Verbindungslinie und dezenter Kartenhintergründe.
-  - `box-shadow` für die Lichtwirkung der goldenen Punkte und die räumliche Tiefe der Ereigniskarten.
-  - Media Queries zur Umstellung zwischen horizontaler und vertikaler Zeitachse.
-  - `font-variant-numeric: tabular-nums` zur einheitlichen Darstellung der Jahreszahlen.
-  - `aria-labelledby` für die semantische Verbindung von Section und Überschrift.
-
-### Weiterentwicklung der Absolutely-Farbwelt und Bereinigung gemeinsamer Albumdetailseiten-Styles
-
-- **ChatGPT:** Unterstützung bei der erneuten gestalterischen Abstimmung von Absolutelys Farbwelt auf Grundlage meiner ausgewählten Referenzbilder. Die zunächst verwendete Rot-Schwarz-Palette und anschließend ergänzte blaue Farbkomponente wurden überarbeitet, da Absolutelys künstlerische Welt stärker von warmen Rot- und Orangetönen sowie sehr dunklem Aubergine-Lila geprägt sein soll.
-
-- **ChatGPT:** Entwicklung eines neuen, mehrschichtigen Hintergrundverlaufs mit warmem Rot-Orange, dunklem Violett und fast schwarzem Aubergine. Hierfür wurde die gemeinsame CSS Custom Property `--absolutely-stage` im `:root`-Bereich eingeführt. Diese wird sowohl für die große Absolutely-Karte in der „Meet the Artists“-Section als auch für die Absolutely-Vorschau in RAYEs „Keep Going“-Section wiederverwendet.
-
-- **ChatGPT:** Unterstützung bei der Anpassung der Bildhintergründe und weichen Überblendungen von Absolutelys Porträt. Die zuvor eingeführten bläulichen Hintergrundfarben wurden durch Aubergine- und Rottöne ersetzt. Die Bildkanten werden weiterhin mithilfe von Farbverläufen, CSS-Maskierungen und weichgezeichneten Bildebenen in die Hintergrundatmosphäre eingebettet.
-
-- **ChatGPT:** Anpassung der zentralen Farbvariablen für Absolutelys Albumdetailseite. Die Klasse `.page-absolutely` erhielt passende Werte für Seitenhintergrund, Kartenflächen, Überschriften, Fließtext, Rahmen, Akzentfarben und Buttons. Als Hauptakzent wurde ein warmes Kupferorange gewählt. Bestehende einzelne Rahmen- und Hover-Farben wurden an die neue Palette angeglichen.
-
-### Weiterentwicklung der Absolutely-Albumdetailseite
-
-- **ChatGPT:** Entwicklung einer eigenständigen, cinematischen Tracklist-Bühne mit einer zweigeteilten Desktop-Gestaltung. Links befindet sich die große redaktionelle Einführung „Every track, another door.“, während rechts sämtliche Songs innerhalb einer dunklen, kontrastreichen Liste dargestellt werden. Auf mobilen Bildschirmen werden beide Bereiche untereinander angeordnet.
-
-- **ChatGPT:** Unterstützung bei der Vereinheitlichung der Hover-Animationen beider Albumdetailseiten. Beim Überfahren einer Songzeile verschieben sich die gesamte Zeile und der Songtitel leicht nach rechts, die Laufzeit wird deutlicher sichtbar und ein kleines Symbol erscheint. Während Absolutely einen ausgefüllten kupferfarbenen Stern verwendet, erhält RAYE einen goldenen Umrissstern. Die Zeilen bleiben zunächst nicht anklickbar, da noch keine eigenen Songdetailseiten existieren.
-
-- **ChatGPT:** Unterstützung bei der gestalterischen Verfeinerung von RAYEs Four-Seasons-Tracklist auf Basis von Absolutelys Tracklist-Design. Die Songlisten innerhalb der vier Jahreszeiten wurden durch dunklere, farblich abgestimmte Innenflächen ergänzt. Für Autumn, Winter, Spring und Summer wurden individuelle Farbverläufe und Hover-Hintergründe definiert, um die unterschiedlichen musikalischen Stimmungen stärker hervorzuheben.
-
-- **ChatGPT:** Unterstützung bei der Bereinigung gemeinsamer CSS-Regeln und der Korrektur fehlerhafter Klassenselektoren. Die Gestaltung von Keep Going wurde für beide Albumdetailseiten vereinheitlicht, ohne die individuellen Künstlerfarben aufzugeben. Hierfür wurden unter anderem die seitenspezifischen Klassen `.page-raye` und `.page-absolutely` über `:is()` zusammengefasst.
-
-  **Neue HTML- und CSS-Techniken:**
-  - CSS Grid mit `minmax()` zur responsiven Aufteilung der Paracosm-Tracklist.
-  - CSS Counters mit `counter-reset`, `counter-increment` und `decimal-leading-zero` zur automatischen Tracknummerierung.
-  - Kombination mehrerer `radial-gradient()`- und `linear-gradient()`-Ebenen für atmosphärische Hintergrundflächen.
-  - CSS Custom Properties zur Definition und Wiederverwendung individueller Jahreszeiten- und Künstlerfarben.
-  - `transform`, `transition` und Pseudoelemente für sanfte Hover-Animationen.
-  - `:is()` zur gemeinsamen Gestaltung wiederverwendeter Komponenten auf mehreren Albumdetailseiten.
-  - Seitenspezifische CSS-Selektoren zur Anpassung einzelner Farbwelten ohne Duplikation der gesamten Layoutregeln.
-  - Responsive Media Queries zur horizontalen und vertikalen Anordnung der Timeline.
-  - `clamp()` und Viewport-Einheiten zur Anpassung der Albumüberschrift an unterschiedliche Bildschirmbreiten.
-  - `prefers-reduced-motion` zur Deaktivierung von Bewegungsanimationen bei entsprechender Systemeinstellung.
-  - Wiederverwendung der bereits bei RAYE dokumentierten Bildmaskierungs-, Blur- und Editorial-Layout-Techniken.
-
-### Weiterentwicklung der Contact Page & Coming Soon Pages
-
-- **ChatGPT:** Unterstützung bei der vollständigen gestalterischen Überarbeitung der Contact-Seite. Die ursprüngliche einfache Seitenstruktur wurde in ein responsives Editorial-Layout übertragen. Auf großen Bildschirmen stehen die Einleitung „Leave a Note.“ und das Formular nebeneinander, während beide Bereiche auf mobilen Geräten untereinander dargestellt werden. Die vorhandenen vier Formularfelder und ihre Inhalte wurden beibehalten.
-
-- **ChatGPT:** Unterstützung bei der Konzeption und Gestaltung der Coming-Soon-Seiten als eigenständiges cinematisches Seitenerlebnis. Anstelle eines gewöhnlichen Platzhalters wurde das Motiv eines stillstehenden Schallplattenspielers gewählt. Der angehobene Tonarm und die ruhende Schallplatte symbolisieren, dass ein weiterer musikalischer Abschnitt der Website noch nicht verfügbar ist.
-
-- **ChatGPT:** Unterstützung bei der Generierung und Einbindung zweier atmosphärischer Hintergrundbilder für Desktop und Mobile. Die Bildvarianten wurden an unterschiedliche Bildschirmformate angepasst und als PNG-Dateien eingebunden. Die Bilder werden über CSS als dekorative Hintergrundflächen verwendet; eine zusätzliche HTML-Bildstruktur oder JavaScript-Animation ist dafür nicht erforderlich.
-
-  **Neue HTML- und CSS-Techniken:**
-  - Responsive CSS-Grid-Layouts für die zweispaltige Contact-Seite und die Anordnung der Formularfelder.
-  - Kombination mehrerer `radial-gradient()`- und `linear-gradient()`-Ebenen für atmosphärische Seitenhintergründe.
-  - Verwendung von `max-width`, `minmax()` und Media Queries zur Anpassung an verschiedene Bildschirmgrößen.
-  - `background-image`, `background-size: cover` und `background-position` zur responsiven Darstellung unterschiedlicher Desktop- und Mobile-Hintergrundbilder.
-  - `min-height` mit `svh`-Einheiten zur Gestaltung einer möglichst bildschirmfüllenden Coming-Soon-Bühne.
-  - Seitenspezifische CSS-Klassen wie `.page-contact` und `.page-coming-soon`, um unterschiedliche Gestaltungswelten unabhängig voneinander zu definieren.
-  - `:focus-visible` zur visuellen Kennzeichnung fokussierter Formularelemente bei der Tastaturnavigation.
-  - `aria-labelledby` und `aria-describedby` zur semantischen Zuordnung von Überschriften und ergänzenden Beschreibungen.
-  - Deaktivierung eines Demo-Buttons mit dem HTML-Attribut `disabled`, da keine echte Nachrichtenübermittlung implementiert ist.
-  - Wiederverwendung bestehender Navigationselemente, Buttons, Typografie und CSS-Farbvariablen zur Sicherstellung eines konsistenten Gesamtdesigns.
-
+- **ChatGPT – Formularübermittlung:** Unterstützung beim Verständnis von `event.preventDefault()`, `FormData`, `JSON.stringify()` und einer `fetch()`-Anfrage mit `method: "POST"` und dem Header `Content-Type: application/json`.
+- **ChatGPT – Serverseitige Validierung:** Erklärung der Prüfung von JSON-Eingaben mithilfe von `typeof`, `trim()`, `split("@")`, `includes()` und Bedingungen für optionale Formularfelder. Besonders wichtig war die Unterscheidung zwischen der eingebauten Browservalidierung und der zusätzlichen Prüfung im Backend.
+- **ChatGPT – Rückmeldungen:** Besprechung der HTTP-Statuscodes `201` und `400`, der Behandlung von `response.ok` sowie der verständlichen Anzeige von Erfolgs- und Fehlermeldungen über ein Element mit `aria-live="polite"`.
+- **ChatGPT – Mehrfachsendungen vermeiden:** Im technischen Abschlusscheck wurde die Deaktivierung des Submit-Buttons während einer laufenden Anfrage und seine erneute Aktivierung im `finally`-Block ergänzt.
+- **ChatGPT – Temporäre Speicherung:** Erklärung des Unterschieds zwischen einem serverseitigen Array im Arbeitsspeicher und einer dauerhaften Datenbank. Die Nachrichten gehen nach einem Serverneustart verloren.
+- **Neu bzw. zusätzlich vertieft:** Die vollständige Verbindung von HTML-Formular, Vanilla JavaScript, HTTP-POST-Anfrage, TypeScript-Validierung, temporärer Serverspeicherung und sichtbarer Rückmeldung im Browser.
+
+### Nachrichtenübersicht und „Show more notes“
+
+- **ChatGPT – GET-Anfrage und DOM-Erzeugung:** Unterstützung beim Aufbau der separaten `messages.html` und `messages.js`. Gemeinsam wurde besprochen, wie gespeicherte Nachrichten aus der API geladen und als eigene `<article>`-Elemente mit Name, Thema und Nachricht dargestellt werden.
+- **ChatGPT – Sichere Darstellung:** Erklärung, weshalb `textContent` statt `innerHTML` für die Ausgabe frei eingegebener Nachrichten verwendet wird und weshalb E-Mail-Adressen nicht in der öffentlichen Nachrichtenübersicht erscheinen sollten.
+- **ChatGPT – Reihenfolge und schrittweises Laden:** Die Verwendung von `reverse()` für die neuesten Nachrichten zuerst und `slice()` für die Anzeige in Sechsergruppen wurde anhand konkreter Beispiele erklärt. Die Kartenerstellung wurde dafür in `appendMessages(entries)` ausgelagert, sodass beim Nachladen keine Nachrichten doppelt entstehen.
+- **ChatGPT – Interaktionslogik:** Unterstützung bei `visibleCount`, `pageSize`, dem `click`-Listener und der Bedingung, wann der „Show more notes“-Button automatisch ausgeblendet werden muss.
+- **Neu bzw. zusätzlich vertieft:** Die Kombination aus einer wiederverwendbaren Funktion, einem veränderlichen Zähler innerhalb der umschließenden Funktion und dem inkrementellen Anzeigen bereits geladener Daten.
+
+### Gestaltung der Messages- und Contact-Seiten
+
+- **ChatGPT – Notizzettel-Design:** Unterstützung bei der Gestaltung responsiver Nachrichtenkarten mit warmweißem Papierhintergrund, dezenten Schattenschichten, ausreichenden Abständen und einem zweispaltigen Desktop-Grid. Verschiedene Ansätze wie gedrehte Karten, Hover-Effekte und Papierfalten wurden ausprobiert und anschließend bewusst wieder verworfen.
+- **ChatGPT – Themenkennzeichnung:** Erklärung von `dataset.topic`, CSS-Attributselektoren und themenspezifischen Pill-Farben für `suggestion`, `feedback`, `correction` und `other/general`.
+- **ChatGPT – Navigation:** Unterstützung bei der Gestaltung einer Weiterleitung von Contact zu Messages sowie eines Back-Links. Die Links wurden auf die bereits vorhandene `.text-link`-Klasse abgestimmt, um ein einheitliches Verhalten wie auf den RAYE-Seiten zu erreichen.
+- **ChatGPT – Layout-Debugging:** Besprochen wurden unter anderem Grid-Spalten, die volle Breite der Formularstatusmeldung mit `grid-column: 1 / -1`, CSS-Selektorspezifität sowie die Wechselwirkung zwischen dem HTML-Attribut `hidden` und CSS-`display`-Regeln.
+- **Neu bzw. zusätzlich vertieft:** Dynamische CSS-Gestaltung auf Grundlage von JavaScript-Datenattributen sowie die Bedeutung einer möglichst einfachen und wartbaren visuellen Lösung.
 </details>

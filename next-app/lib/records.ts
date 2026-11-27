@@ -14,7 +14,7 @@ export type MusicRecord = { // Eigenschaften einer Veröffentlichung
     collaborators: string[];
     coverImage: string;
     coverAlt: string;
-}
+};
 
 export async function loadRecords(): Promise<MusicRecord[]> { // Promise gibt Versprechen auf später verfügbaren Rückgabewert zurück --> soll Array von Record-Objekten liefern; export damit andere Dateien diese Funktion importieren können --> asynchrones Arbeiten
     const text = await readFile("data/records.json", "utf-8"); // liest Datei aus & wartet, bis gesamter Inhalt als reiner Text vorliegt

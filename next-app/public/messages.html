@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Messages | Beyond the Music</title>
+    <link rel="icon" href="images/favicon_BTM.png" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="page-message">
+    <!-- #region 01 · MESSAGES: HEADER -->
+    <!-- Wiederverwendete Navigation, Desktoplinks und aufklappbares Mobile-Menü. -->
+    <header class="site-header">
+      <a class="site-brand" href="index.html"> Beyond <em>the</em> Music </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="raye.html">RAYE</a></li>
+          <li><a href="amma.html">Amma</a></li>
+          <li><a href="absolutely.html">Absolutely</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a
+          class="nav-collection"
+          href="my-collection.html"
+          aria-label="My Collection"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M6 4h12v17l-6-4-6 4z" />
+          </svg>
+
+          <span class="collection-label">My Collection</span>
+        </a>
+
+        <details class="mobile-menu">
+          <summary aria-label="Navigation">☰</summary>
+          <nav aria-label="Mobile navigation">
+            <a href="raye.html">RAYE</a>
+            <a href="amma.html">Amma</a>
+            <a href="absolutely.html">Absolutely</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main>
+      <a href="contact.html" class="text-link messages-back-link">
+        ← Back to contact
+      </a>
+      <h1>Messages</h1>
+      <p>Notes and thoughts shared by our visitors</p>
+
+      <p id="messages-status" aria-live="polite">Loading messages...</p>
+      <div id="messages-list"></div>
+
+      <button
+        id="show-more-messages"
+        class="button button--secondary"
+        type="button"
+        hidden
+      >
+        Show more notes ↓
+      </button>
+    </main>
+
+    <!-- #endregion -->
+    <!-- #region 03 · MESSAGES: FOOTER -->
+    <!-- Gemeinsamer Footer mit dem Hinweis, dass Nachrichten jetzt verarbeitet werden. -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-about">
+          <a class="site-brand footer-brand" href="index.html">
+            Beyond <em>the</em> Music
+          </a>
+
+          <p class="footer-disclaimer">
+            An independent, non-commercial student concept. This is not an
+            official website of RAYE, Amma or Absolutely and is not affiliated
+            with them, their labels or management. Names, images and facts are
+            drawn from public sources. No audio is hosted here, and the contact
+            messages are stored temporarily in server memory and may be
+            displayed on the public messages page.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <ul>
+            <li><a href="raye.html">RAYE</a></li>
+            <li><a href="amma.html">Amma</a></li>
+            <li><a href="absolutely.html">Absolutely</a></li>
+            <li><a href="my-collection.html">My Collection</a></li>
+            <li><a href="sources.html">Sources</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+    <!-- #endregion -->
+    <script src="js/messages.js" defer></script>
+  </body>
+</html>

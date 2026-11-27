@@ -6,8 +6,9 @@
     <title>Paracosm | Beyond The Music</title>
     <link rel="icon" href="../images/favicon_BTM.png" />
     <link rel="stylesheet" href="../css/style.css" />
+    <script src="../js/record-detail.js" defer></script>
   </head>
-  <body class="page-absolutely">
+  <body class="page-absolutely" data-record-id="absolutely-album-paracosm">
     <!-- Die Atmosphäre umfasst Header und Hauptinhalt; CSS erzeugt die kupferfarbenen Hintergrundebenen. -->
     <div class="absolutely-atmosphere">
       <!-- #region 01 · ABSOLUTELY: HEADER UND NAVIGATION -->
@@ -59,6 +60,13 @@
 
       <!-- #endregion -->
       <main>
+        <!-- Fehlermeldung -->
+        <section id="record-error" hidden>
+          <h1>Record not found</h1>
+          <p>Sorry, this record could not be found.</p>
+          <a class="button button--secondary" href="../index.html#records-title">← Back to the collection</a>
+        </section>
+
         <!-- Cover, Albumtitel und Links folgen mobil untereinander und auf Desktop nebeneinander. -->
         <!-- #region 02 · ABSOLUTELY: HERO UND ALBUMFAKTEN -->
         <!-- Der Zurück-Link führt zur Künstlerinnenseite; der Hero nutzt das gemeinsame Album-Grid. -->
@@ -77,7 +85,7 @@
               ABSOLUTELY · THE SECOND STUDIO ALBUM
             </p>
 
-            <h1 id="paracosm-title">PARACOSM</h1>
+            <h1 id="paracosm-title"></h1>
 
             <p class="album-hero__lead">
               Thirteen tracks. One imaginary universe. A journey through
@@ -87,6 +95,7 @@
 
           <div class="album-hero__media">
             <img
+              id="record-cover"
               src="../images/absolutely-paracosm.jpg"
               alt="Cover of Absolutely's Paracosm album, showing Absolutely in profile with a carousel above her head"
               width="550"
@@ -115,30 +124,26 @@
           <dl class="album-facts">
             <div class="album-fact">
               <dt>Artist</dt>
-              <dd>Absolutely</dd>
+              <dd id="record-artist"></dd>
             </div>
 
             <div class="album-fact">
               <dt>Release type</dt>
-              <dd>Studio album</dd>
+              <dd id="record-release-type"></dd>
             </div>
 
             <div class="album-fact">
               <dt>Release date</dt>
-              <dd>20 February 2026</dd>
+              <dd id="record-release-date"></dd>
             </div>
 
             <div class="album-fact">
               <dt>Scope</dt>
-              <dd>13 tracks</dd>
+              <dd id="record-scope"></dd>
             </div>
 
-            <div class="album-fact album-fact--wide">
+            <div class="album-fact album-fact--wide" id="record-musical-style">
               <dt>Musical style</dt>
-              <dd>Pop</dd>
-              <dd>Electronica</dd>
-              <dd>Jazz</dd>
-              <dd>R&amp;B</dd>
             </div>
           </dl>
 
@@ -520,7 +525,7 @@
             </article>
           </div>
         </section>
-      <!-- #endregion -->
+        <!-- #endregion -->
       </main>
     </div>
     <!-- Hier endet der atmosphärische Container; der Footer folgt außerhalb. -->
@@ -539,7 +544,8 @@
             official website of RAYE, Amma or Absolutely and is not affiliated
             with them, their labels or management. Names, images and facts are
             drawn from public sources. No audio is hosted here, and the contact
-            messages are not processed or stored.
+            messages are stored temporarily in server memory and may be
+            displayed on the public messages page.
           </p>
         </div>
 
@@ -555,6 +561,6 @@
         </nav>
       </div>
     </footer>
-  <!-- #endregion -->
+    <!-- #endregion -->
   </body>
 </html>

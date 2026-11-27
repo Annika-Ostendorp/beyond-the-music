@@ -6,8 +6,9 @@
     <title>THIS MUSIC MAY CONTAIN HOPE. | Beyond The Music</title>
     <link rel="icon" href="../images/favicon_BTM.png" />
     <link rel="stylesheet" href="../css/style.css" />
+    <script src="../js/record-detail.js" defer></script>
   </head>
-  <body class="page-raye">
+  <body class="page-raye" data-record-id="raye-album-hope">
     <!-- Der äußere Atmosphären-Container umfasst Header und Hauptinhalt.
          CSS erzeugt darin das unscharfe Cover und den farbigen Lichtverlauf. -->
     <div class="raye-atmosphere">
@@ -60,6 +61,15 @@
 
       <!-- #endregion -->
       <main>
+        <!-- Fehlermeldung -->
+        <section id="record-error" hidden>
+          <h1>Record not found</h1>
+          <p>Sorry, this record could not be found.</p>
+          <a class="button button--secondary" href="../index.html#records-title"
+            >← Back to the collection</a
+          >
+        </section>
+
         <!-- #region 02 · RAYE: HERO UND ALBUMFAKTEN -->
         <!-- Hero und Faktenkasten sind getrennte Sections, teilen sich aber die atmosphärische Bühne. -->
         <section class="raye-hero">
@@ -76,8 +86,8 @@
               <p class="album-hero__eyebrow">RAYE · THE SECOND STUDIO ALBUM</p>
 
               <h1 id="hope-title">
-                THIS MUSIC MAY
-                <em>CONTAIN HOPE.</em>
+                <span id="record-title-main"></span>
+                <em id="record-title-emphasis"></em>
               </h1>
 
               <p class="album-hero__lead">
@@ -88,6 +98,7 @@
 
             <div class="album-hero__media">
               <img
+                id="record-cover"
                 src="../images/raye-hope.jpg"
                 alt="Cover of RAYE's This Music May Contain Hope album, showing RAYE beneath storm clouds"
                 width="550"
@@ -121,40 +132,37 @@
                 <!-- <dt> benennt einen Fakt innerhalb der Beschreibungsliste <dl>. -->
                 <dt>Artist</dt>
                 <!-- <dd> enthält den zugehörigen Wert; weitere dt/dd-Paare folgen demselben Prinzip. -->
-                <dd>RAYE</dd>
+                <dd id="record-artist"></dd>
+                <!-- damit dann künftig Artist mit JavaScript ansprechen können -->
               </div>
 
               <div class="album-fact">
                 <dt>Release type</dt>
-                <dd>Studio album</dd>
+                <dd id="record-release-type"></dd>
               </div>
 
               <div class="album-fact">
                 <dt>Release date</dt>
-                <dd>27 March 2026</dd>
+                <dd id="record-release-date"></dd>
               </div>
 
               <div class="album-fact">
                 <dt>Scope</dt>
-                <dd>17 tracks</dd>
+                <dd id="record-scope"></dd>
               </div>
 
-              <div class="album-fact album-fact--wide">
+              <div
+                class="album-fact album-fact--wide"
+                id="record-musical-style"
+              >
                 <dt>Musical style</dt>
-                <dd>Cinematic pop</dd>
-                <dd>Retro soul</dd>
-                <dd>Blues</dd>
-                <dd>Big-band jazz</dd>
-                <dd>R&amp;B</dd>
               </div>
 
-              <div class="album-fact album-fact--wide">
+              <div
+                class="album-fact album-fact--wide"
+                id="record-collaborators"
+              >
                 <dt>Collaborators</dt>
-                <dd>Hans Zimmer</dd>
-                <dd>Al Green</dd>
-                <dd>Grandad Michael</dd>
-                <dd>Amma</dd>
-                <dd>Absolutely</dd>
               </div>
             </dl>
 
@@ -605,7 +613,7 @@
             </article>
           </div>
         </section>
-      <!-- #endregion -->
+        <!-- #endregion -->
       </main>
     </div>
 
@@ -623,7 +631,8 @@
             official website of RAYE, Amma or Absolutely and is not affiliated
             with them, their labels or management. Names, images and facts are
             drawn from public sources. No audio is hosted here, and the contact
-            messages are not processed or stored.
+            messages are stored temporarily in server memory and may be
+            displayed on the public messages page.
           </p>
         </div>
 
@@ -639,6 +648,6 @@
         </nav>
       </div>
     </footer>
-  <!-- #endregion -->
+    <!-- #endregion -->
   </body>
 </html>

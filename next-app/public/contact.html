@@ -74,9 +74,8 @@
         >
           <h2 id="contact-form-title">Write Your Note</h2>
 
-          <!-- <form method="post"> sendet beim Absenden einen HTTP-POST an die aktuelle Seite,
-               sofern kein action angegeben ist. Ohne Backend speichert die Demo keine Daten.
-               aria-describedby verweist auf den Hinweis unterhalb des Formulars. -->
+          <!-- contact.js verhindert das normale Absenden des Formulars und übermittelt die Daten als JSON an /api/messages.
+                aria-describedby verweist auf den Datenschutzhinweis. -->
           <form
             class="contact-form"
             aria-describedby="contact-disclaimer"
@@ -135,22 +134,44 @@
             </div>
 
             <!-- type="submit" löst die Formularübermittlung aus; der Button ist nicht disabled. -->
-            <button class="button button--primary" type="submit">
-              Send note (demo only)
+            <button class="button button--secondary" type="submit">
+              Send note
             </button>
+
+            <p id="contact-status" aria-live="polite"></p>
+            <!-- aria-live -> damit Änderungen an Meldung ankündigen als Screenreader -->
           </form>
 
           <p class="contact-disclaimer" id="contact-disclaimer">
-            This form is part of a student project. Submitted messages are not
-            processed or stored.
+            This form is part of a student project. Messages are stored
+            temporarily in server memory and may be displayed on the public
+            messages page. Please use fictitious contact details for testing and
+            do not submit sensitive information.
           </p>
+
+          <div class="contact-messages-cta">
+            <div class="contact-messages-cta__content">
+              <h3>Curious what others are saying?</h3>
+
+              <p class="contact-messages-cta__description">
+                Explore notes and thoughts shared by our community.
+              </p>
+            </div>
+
+            <a
+              href="messages.html"
+              class="text-link contact-messages-cta__link"
+            >
+              View messages ↗
+            </a>
+          </div>
         </section>
       </div>
     </main>
 
     <!-- #endregion -->
     <!-- #region 03 · CONTACT: FOOTER -->
-    <!-- Gemeinsamer Footer mit dem Hinweis, dass Nachrichten noch nicht verarbeitet werden. -->
+    <!-- Gemeinsamer Footer mit dem Hinweis, dass Nachrichten jetzt verarbeitet werden. -->
     <footer class="site-footer">
       <div class="footer-inner">
         <div class="footer-about">
@@ -163,7 +184,8 @@
             official website of RAYE, Amma or Absolutely and is not affiliated
             with them, their labels or management. Names, images and facts are
             drawn from public sources. No audio is hosted here, and the contact
-            messages are not processed or stored.
+            messages are stored temporarily in server memory and may be
+            displayed on the public messages page.
           </p>
         </div>
 
@@ -179,6 +201,7 @@
         </nav>
       </div>
     </footer>
-  <!-- #endregion -->
+    <!-- #endregion -->
+    <script src="js/contact.js" defer></script>
   </body>
 </html>

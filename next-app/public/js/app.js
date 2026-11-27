@@ -55,7 +55,7 @@ filterButtons.forEach((button) => {
 
             // aria-pressed kennzeichnet den aktiven Filter; String erzeugt "true" oder "false".
             filterButton.setAttribute("aria-pressed", String(isActive));
-        })
+        });
     });
 });
 
@@ -87,11 +87,6 @@ async function init() {
 
         emptyMessage.hidden = records.length > 0;
 
-        console.log("All:", filterRecordsByCategory("all").length);
-        console.log("RAYE:", filterRecordsByCategory("raye").length);
-        console.log("Amma:", filterRecordsByCategory("amma").length);
-        console.log("Absolutely:", filterRecordsByCategory("absolutely").length);
-
         const rayeRecords = records.filter((record) => record.category === "raye");
         const ammaRecords = records.filter((record) => record.category === "amma");
         const absolutelyRecords = records.filter((record) => record.category === "absolutely");
@@ -100,10 +95,6 @@ async function init() {
         renderRecords(ammaRecords, ammaGrid);
         renderRecords(absolutelyRecords, absolutelyGrid);
 
-        console.log(`${records.length} records loaded from the server`);
-        console.log(`${rayeRecords.length} RAYE records found`);
-        console.log(`${ammaRecords.length} Amma records found`);
-        console.log(`${absolutelyRecords.length} Absolutely records found`);
     } catch (error) {
         console.error("Failed to load records:", error);
         errorMessage.hidden = false;
@@ -168,8 +159,6 @@ function createRecordCard(record) {
 function renderRecords(list, container) { // da für jede Künstlerin ja eigener Container auf Homepage mit eigenen Records --> list beinhaltet Records die angezeigt werden sollen
     const cards = list.map((record) => createRecordCard(record)); // mit map einzelne HTML-Karten erstellen
     container.replaceChildren(...cards); // damit HTML-Elemente in übergebenen HTML-Container einsetzen --> cards
-
-    console.log(`Rendering ${cards.length} record cards`);
 }
 
 const rayeGrid = document.querySelector( // wieder querySelector Dokument durchsuchen --> innerhalb Künstlergruppe mit data-category="raye" Container mit Klasse record-grid suchen
@@ -194,6 +183,6 @@ function filterRecordsByCategory(category) {
         return records;
     }
 
-    return records.filter((record) => record.category === category) // stimmt Kategorie von Record mit übergebener category überein? 
+    return records.filter((record) => record.category === category); // stimmt Kategorie von Record mit übergebener category überein? 
 }
 // #endregion
